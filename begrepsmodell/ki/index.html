@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Begrepsmodell for KI/ML</title>
+<style>
+:root{
+  --gronn:#00824D;
+  --morkgronn:#274247;
+  --lyseblaa:#F0F8F9;
+  --mellomtone:#C3DCDC;
+  --lilla:#7E5EE8;
+  --tekst:#1B2E32;
+  --dempet:#5a6a6d;
+  --svak:#8a9497;
+  --haar:#d4dfe0;
+  --haar-sterk:#a9b6b8;
+  --papir:#ffffff;
+
+  /* lag-farger — Okabe-Ito for de 8 substansielle lagene, nøytral grå for grunnbegreper */
+  --l-grunn:#7A7A7A;          /* nøytral grå — orienteringen */
+  --l-data:#0072B2;           /* Okabe-Ito blå — treningsdata og læring */
+  --l-modell:#009E73;         /* Okabe-Ito grønn-blå — modellfamilier */
+  --l-llm:#56B4E9;            /* Okabe-Ito himmelblå — språkmodeller og generativ */
+  --l-system:#E69F00;         /* Okabe-Ito oransje — KI-systemer i drift */
+  --l-eval:#D55E00;           /* Okabe-Ito vermilion — evaluering og kvalitet */
+  --l-anv:#CC79A7;            /* Okabe-Ito rødlilla — anvendelser i statistikk */
+  --l-styring:#000000;        /* Okabe-Ito svart — styring og regulering */
+  --l-kritisk:#F0E442;        /* Okabe-Ito gul — kritiske begreper (kant nødvendig) */
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--lyseblaa);color:var(--tekst);
+  font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.55;
+  -webkit-font-smoothing:antialiased}
+
+/* ---------- topp ---------- */
+.stripe-topp{height:8px;background:var(--gronn)}
+.ssb-header{background:var(--papir);border-bottom:1px solid var(--haar)}
+.ssb-header-inner{max-width:1180px;margin:0 auto;padding:14px 24px;
+  display:flex;align-items:center;justify-content:space-between;gap:24px;min-height:52px}
+.modul{font-weight:700;font-size:15px;color:var(--morkgronn);letter-spacing:.01em}
+.kilde-lenke{font-size:13px;color:var(--morkgronn);text-decoration:none;border-bottom:1px solid var(--haar-sterk);padding-bottom:1px}
+.kilde-lenke:hover{border-bottom-color:var(--morkgronn)}
+.kilde-lenke:focus-visible{outline:2px solid var(--gronn);outline-offset:3px}
+
+/* ---------- ingress ---------- */
+main{max-width:1180px;margin:0 auto;padding:40px 24px 0}
+.eyebrow{font-size:11px;letter-spacing:.14em;text-transform:uppercase;font-weight:700;
+  color:var(--gronn);margin:0 0 12px}
+h1{font-size:32px;font-weight:700;color:var(--morkgronn);margin:0 0 12px;line-height:1.15;letter-spacing:-.005em}
+.lede{margin:0 0 28px;font-size:16px;color:var(--dempet);max-width:64ch}
+
+/* ---------- kontroller ---------- */
+.kontroll-rad{display:flex;flex-wrap:wrap;align-items:center;gap:14px;
+  padding:14px 0;border-top:1px solid var(--haar);border-bottom:1px solid var(--haar);margin-bottom:22px}
+.sok{flex:1 1 240px;max-width:340px;position:relative}
+#sok{font:inherit;font-size:14px;width:100%;padding:9px 12px 9px 34px;
+  border:1px solid var(--haar-sterk);background:var(--papir);color:var(--tekst);
+  border-radius:0;min-height:40px}
+#sok:focus{outline:2px solid var(--gronn);outline-offset:1px;border-color:var(--morkgronn)}
+#sok::placeholder{color:var(--svak)}
+.sok::before{content:"⌕";position:absolute;left:10px;top:50%;transform:translateY(-52%);color:var(--svak);font-size:16px;pointer-events:none}
+.segmentert{display:inline-flex;border:1px solid var(--haar-sterk)}
+.segmentert button{font:inherit;font-size:13px;padding:8px 14px;background:var(--papir);
+  color:var(--morkgronn);border:0;border-right:1px solid var(--haar-sterk);cursor:pointer;min-height:40px;min-width:44px}
+.segmentert button:last-child{border-right:0}
+.segmentert button[aria-pressed="true"]{background:var(--morkgronn);color:#fff;font-weight:700}
+.segmentert button:focus-visible{outline:2px solid var(--gronn);outline-offset:1px;position:relative;z-index:1}
+.teller{color:var(--dempet);font-size:13px;margin-left:auto}
+
+/* ---------- modul-flate ---------- */
+.modul-flate{background:var(--papir);border:1px solid var(--haar);
+  display:grid;grid-template-columns:240px minmax(0,1fr) 300px;min-height:600px}
+
+/* liste */
+.liste{border-right:1px solid var(--haar);overflow-y:auto;max-height:74vh;padding:8px 0 40px}
+.lag-blokk{padding:14px 18px 6px}
+.lag-navn{font-size:14px;font-weight:700;color:var(--morkgronn);margin:0 0 3px;
+  display:flex;align-items:center;gap:8px;letter-spacing:.005em}
+.lag-prikk{width:9px;height:9px;flex:0 0 9px;border-radius:50%;border:1px solid rgba(0,0,0,.18);box-sizing:border-box}
+.lag-und{margin:0 0 6px;font-size:12px;color:var(--svak)}
+.lag-tall{margin-left:auto;font-size:11px;color:var(--svak);font-weight:400}
+.term{font:inherit;font-size:13.5px;background:none;border:0;border-left:3px solid transparent;
+  padding:6px 18px 6px 27px;cursor:pointer;color:var(--tekst);display:block;width:100%;text-align:left;line-height:1.35;min-height:32px}
+.term:hover{background:var(--lyseblaa)}
+.term:focus-visible{outline:2px solid var(--gronn);outline-offset:-2px;position:relative;z-index:1}
+.term.utvidet{color:var(--dempet)}
+.term.valgt{background:var(--morkgronn);color:#fff;font-weight:700;border-left-color:var(--gronn)}
+
+/* scene */
+.scene{position:relative;background:var(--papir);overflow:hidden;min-height:520px}
+canvas{display:block;width:100%;height:100%;cursor:grab;touch-action:none;background:var(--papir)}
+canvas.drar{cursor:grabbing}
+.overlegg-topp{position:absolute;top:14px;left:16px;font-size:11px;color:var(--dempet);
+  letter-spacing:.09em;text-transform:uppercase;pointer-events:none;font-weight:700}
+.tegnforklaring{position:absolute;bottom:14px;left:14px;background:rgba(255,255,255,.95);
+  border:1px solid var(--haar);padding:8px 12px;font-size:12px;color:var(--dempet);line-height:1.4;max-width:280px}
+.tegnforklaring b{color:var(--tekst);font-weight:700}
+.kontroller-graf{position:absolute;bottom:14px;right:14px;display:flex;gap:6px}
+.kontroller-graf button{font:inherit;font-size:12px;padding:7px 10px;border:1px solid var(--haar-sterk);
+  background:var(--papir);color:var(--morkgronn);cursor:pointer;min-height:32px;min-width:44px}
+.kontroller-graf button:hover{border-color:var(--morkgronn)}
+.kontroller-graf button:focus-visible{outline:2px solid var(--gronn);outline-offset:1px}
+
+/* detalj */
+.detalj{border-left:1px solid var(--haar);overflow-y:auto;max-height:74vh;padding:22px 20px 40px}
+.detalj-tom{color:var(--svak);font-size:13.5px;padding-top:10px}
+.d-lag{font-size:11px;letter-spacing:.12em;text-transform:uppercase;font-weight:700;margin:0 0 8px;
+  display:flex;align-items:center;gap:8px;color:var(--morkgronn)}
+.d-lag .lag-prikk{width:9px;height:9px}
+.d-lag .gruppe{color:var(--dempet);font-weight:400;letter-spacing:.02em;text-transform:none;font-size:12px}
+.d-term{font-size:22px;font-weight:700;color:var(--morkgronn);line-height:1.2;margin:0 0 12px;letter-spacing:-.005em}
+.d-def{margin:0;font-size:14.5px;color:var(--tekst)}
+.d-boks{background:var(--lyseblaa);border-left:3px solid var(--gronn);
+  padding:12px 14px;margin:16px 0 0;font-size:13.5px}
+.d-boks.lilla{border-left-color:var(--lilla)}
+.d-boks h3{font-size:11px;letter-spacing:.1em;text-transform:uppercase;font-weight:700;
+  color:var(--morkgronn);margin:0 0 6px}
+.d-boks .hopp{font:inherit;font-size:13.5px;background:none;border:0;padding:2px 0;
+  color:var(--morkgronn);cursor:pointer;display:block;text-align:left;font-weight:400;min-height:28px}
+.d-boks .hopp:hover{text-decoration:underline}
+.d-boks .hopp:focus-visible{outline:2px solid var(--gronn);outline-offset:2px}
+.d-boks .pil{color:var(--svak);margin-right:6px}
+.d-meta{margin:16px 0 0;font-size:13px;color:var(--dempet)}
+.d-meta dt{font-weight:700;color:var(--morkgronn);text-transform:uppercase;letter-spacing:.09em;font-size:10.5px;margin-top:12px}
+.d-meta dt:first-child{margin-top:0}
+.d-meta dd{margin:3px 0 0}
+
+/* ---------- kilder ---------- */
+.kilder{margin-top:32px;padding:28px 0 40px;border-top:1px solid var(--haar)}
+.kilder .eyebrow{color:var(--dempet)}
+.kilder h2{font-size:20px;font-weight:700;color:var(--morkgronn);margin:0 0 18px}
+.kilder-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:20px 32px}
+.kilder-grid dt{font-size:11px;letter-spacing:.1em;text-transform:uppercase;font-weight:700;color:var(--dempet);margin:0 0 4px}
+.kilder-grid dd{margin:0;font-size:14px;color:var(--tekst)}
+.kilder p{margin:20px 0 0;font-size:13.5px;color:var(--dempet);max-width:72ch}
+
+/* ---------- footer ---------- */
+footer{background:var(--morkgronn);color:#c9d4d6;margin-top:0;padding:32px 24px}
+.footer-inner{max-width:1180px;margin:0 auto;font-size:13px;line-height:1.6}
+.footer-inner strong{color:#fff;font-weight:700}
+
+/* ---------- responsivt ---------- */
+@media (max-width:900px){
+  .modul-flate{grid-template-columns:1fr;min-height:auto}
+  .liste,.detalj{max-height:none;border-left:0;border-right:0;border-top:1px solid var(--haar)}
+  .liste{max-height:340px}
+  .scene{min-height:420px;border-top:1px solid var(--haar)}
+}
+@media (max-width:620px){
+  main{padding:24px 16px 0}
+  h1{font-size:24px}
+  .ssb-header-inner{padding:12px 16px}
+  .kontroll-rad{gap:10px}
+  .teller{width:100%;margin-left:0}
+  .scene{min-height:360px}
+  footer{padding:22px 16px}
+}
+
+/* ---------- redusert bevegelse ---------- */
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.001ms!important;transition-duration:.001ms!important}
+}
+
+/* ---------- lag-farger på klasser ---------- */
+.lag-prikk.l-grunn{background:var(--l-grunn)} .lag-prikk.l-data{background:var(--l-data)}
+.lag-prikk.l-modell{background:var(--l-modell)} .lag-prikk.l-llm{background:var(--l-llm)}
+.lag-prikk.l-system{background:var(--l-system)} .lag-prikk.l-eval{background:var(--l-eval)}
+.lag-prikk.l-anv{background:var(--l-anv)} .lag-prikk.l-styring{background:var(--l-styring)}
+.lag-prikk.l-kritisk{background:var(--l-kritisk)}
+.d-lag.l-grunn{color:var(--l-grunn)} .d-lag.l-data{color:var(--l-data)}
+.d-lag.l-modell{color:var(--l-modell)} .d-lag.l-llm{color:var(--l-llm)}
+.d-lag.l-system{color:var(--l-system)} .d-lag.l-eval{color:var(--l-eval)}
+.d-lag.l-anv{color:var(--l-anv)} .d-lag.l-styring{color:var(--l-styring)}
+.d-lag.l-kritisk{color:var(--l-kritisk)}
+</style>
+</head>
+<body>
+<div class="stripe-topp"></div>
+<header class="ssb-header"><div class="ssb-header-inner">
+  <div class="modul" data-meta="modul">Begrepsmodell for KI/ML</div>
+  <a class="kilde-lenke" href="#kilder" data-meta="kildeLenkeTekst">Om og metode</a>
+</div></header>
+
+<main>
+  <p class="eyebrow" data-meta="eyebrow">Kunstig intelligens og maskinlæring · Arbeidsutkast</p>
+  <h1 data-meta="tittel">Begrepsmodell for KI/ML</h1>
+  <p class="lede" data-meta="lede">Et bredt kart over språket vi bruker når vi snakker om kunstig intelligens og maskinlæring — fra klassiske ML-metoder til dagens språkmodeller og agenter, med styringsrammer og kritiske begreper som holder diskusjonen ærlig.</p>
+
+  <div class="kontroll-rad">
+    <div class="sok"><input id="sok" type="search" placeholder="Søk i begreper" aria-label="Søk i begreper"></div>
+    <div class="segmentert" role="group" aria-label="Utvalg">
+      <button id="knapp-kjerne" aria-pressed="true">Kjerne</button>
+      <button id="knapp-alle" aria-pressed="false">Alle begreper</button>
+    </div>
+    <span class="teller" id="teller" aria-live="polite"></span>
+  </div>
+
+  <div class="modul-flate">
+    <aside class="liste" id="liste" aria-label="Begrepsliste"></aside>
+    <div class="scene">
+      <canvas id="graf" aria-label="Interaktiv graf over begrepene"></canvas>
+      <div class="overlegg-topp">Dra for å rotere · klikk en node</div>
+      <div class="tegnforklaring" id="tegn"></div>
+      <div class="kontroller-graf">
+        <button id="knapp-nullstill" aria-label="Nullstill visning">Nullstill</button>
+      </div>
+    </div>
+    <aside class="detalj" id="detalj" aria-label="Detaljer for valgt begrep" aria-live="polite"></aside>
+  </div>
+
+  <section class="kilder" id="kilder">
+    <p class="eyebrow">Om og metode</p>
+    <h2>Kilder og forutsetninger</h2>
+    <dl class="kilder-grid">
+      <div><dt>Formål</dt><dd data-meta="formaal">Felles KI-vokabular for hele SSB</dd></div>
+      <div><dt>Omfang</dt><dd data-meta="omfang">110 begreper i 9 lag</dd></div>
+      <div><dt>Versjon</dt><dd data-meta="versjon">0.1 · arbeidsutkast</dd></div>
+      <div><dt>Sist oppdatert</dt><dd data-meta="oppdatert">2. desember 2026</dd></div>
+      <div><dt>Kilder</dt><dd data-meta="kilder">ISO/IEC 22989, AI Act (EU), NIST AI RMF, alminnelig fagterminologi</dd></div>
+      <div><dt>Autoritative definisjoner</dt><dd data-meta="autoritative">ISO/IEC 22989 · AI Act (Eurostat-rapportering) · Datatilsynet</dd></div>
+    </dl>
+    <p data-meta="omMetodeTekst">Definisjonene er skrevet for onboarding og felles språk, ikke for å være juridisk eller teknisk uttømmende. KI-feltet beveger seg raskt, så noen begreper vil endre betydning. Der modellen berører regulerte definisjoner — særlig AI Act — er det lovteksten som gjelder. Modellen er bevisst nøytral og overførbar: ingen personlige rammeverk, ingen SSB-spesifikk terminologi utover kategori 7.</p>
+  </section>
+</main>
+
+<footer><div class="footer-inner">
+  <strong>Statistisk sentralbyrå</strong><br>
+  <span data-meta="footerTekst">Arbeidsutkast forvaltet av Seksjon for metoder i statistisk analyse. Ta kontakt for forslag til endringer eller nye begreper.</span></div></footer>
+
+<script id="data" type="application/json">{"rows":[{"id":"ki","t":"KI","lag":"grunn","gruppe":"Paraplyer","k":1,"f":1,"d":"Kunstig intelligens. Paraplybegrep for systemer som utfører oppgaver vi ellers forbinder med menneskelig kognisjon — gjenkjenning, resonnering, læring, generering. Ikke et spesifikt teknologivalg, men en familie.","par":["ml"],"hvor":"ISO/IEC 22989"},{"id":"ml","t":"ML","lag":"grunn","gruppe":"Paraplyer","k":1,"f":1,"d":"Maskinlæring. Underområde av KI der systemer lærer mønstre fra data i stedet for å følge eksplisitt kodede regler. Det dominerende paradigmet i dagens KI, men ikke det eneste.","par":["ki"]},{"id":"dyp-laering","t":"dyp læring","lag":"grunn","gruppe":"Paraplyer","k":1,"f":1,"d":"Underområde av ML basert på nevrale nettverk med mange lag. «Dyp» henviser til antall lag, ikke til dybde i forståelse. Driveren bak gjennombruddene i bilde, tekst og tale siden 2012."},{"id":"generativ-ki","t":"generativ KI","lag":"grunn","gruppe":"Paraplyer","k":1,"f":1,"d":"KI som produserer nytt innhold — tekst, bilder, lyd, kode — i stedet for å klassifisere eller predikere. ChatGPT, Midjourney, Copilot. Kjennetegnes av å sample fra sannsynlighetsfordelinger."},{"id":"modell","t":"modell","lag":"grunn","gruppe":"Byggeklosser","k":1,"f":1,"d":"En matematisk struktur som er trent på data og kan brukes til å gi ut prediksjoner eller generere noe. Ikke det samme som algoritme — algoritmen er oppskriften, modellen er resultatet.","par":["algoritme"]},{"id":"algoritme","t":"algoritme","lag":"grunn","gruppe":"Byggeklosser","k":1,"f":1,"d":"Oppskriften — en sekvens av steg som løser en bestemt oppgave. I ML er algoritmen det som trener modellen; i drift er det modellen som brukes. Forvirringen mellom de to er vanlig.","par":["modell"]},{"id":"parametre","t":"parametre","lag":"grunn","gruppe":"Byggeklosser","k":1,"f":1,"d":"De justerbare tallene inne i en modell som bestemmer hvordan den oppfører seg. GPT-4 har trolig over billioner. Trening er å finne verdiene som gjør modellen god på oppgaven."},{"id":"stat-laering","t":"statistisk læring","lag":"grunn","gruppe":"Nabobegreper","k":0,"f":1,"d":"Den statistiske tradisjonens navn på ML — samme matematikk, annen kultur. Legger mer vekt på inferens, usikkerhet og tolkbarhet, mindre på rå ytelse. Hastie, Tibshirani og Friedman er standardverket."},{"id":"symbolsk","t":"symbolsk KI","lag":"grunn","gruppe":"Nabobegreper","k":0,"f":1,"d":"Eldre KI-paradigme basert på regler, logikk og eksplisitte symboler — ekspertsystemer. Dominerte fram til 1990-tallet. Nesten helt forlatt kommersielt, men ideer om kombinasjon med nevrale nett vender tilbake.","par":["nevral"]},{"id":"nevral","t":"nevral KI","lag":"grunn","gruppe":"Nabobegreper","k":0,"f":1,"d":"KI basert på nevrale nettverk og læring fra data. Det dominerende paradigmet i dag. Motstykket til symbolsk KI — kan ikke uten videre forklare hvorfor den gjør det den gjør.","par":["symbolsk"]},{"id":"smal-generell","t":"smal vs generell KI","lag":"grunn","gruppe":"Nabobegreper","k":0,"f":1,"d":"Smal KI (ANI): systemer som løser én avgrenset oppgave. Generell KI (AGI): hypotetisk system med menneskelik bredde. Alle dagens systemer er smale, selv de som virker brede."},{"id":"treningsdata","t":"treningsdata","lag":"data","gruppe":"Datasett","k":1,"f":1,"d":"Dataene modellen lærer fra. Kvaliteten her setter taket på hva modellen kan bli. «Garbage in, garbage out» er mer enn en klisjé — det er en matematisk realitet.","par":["testdata"]},{"id":"testdata","t":"testdata","lag":"data","gruppe":"Datasett","k":1,"f":3,"d":"Data som holdes utenfor treningen og brukes til å måle hvor god modellen er. Må aldri lekke inn i treningen — da måler du memorering, ikke læring.","par":["treningsdata"]},{"id":"valideringsdata","t":"valideringsdata","lag":"data","gruppe":"Datasett","k":0,"f":2,"d":"Et tredje sett, brukt underveis i treningen til å justere hyperparametre uten å ødelegge testsettet. Vanlig deling: 70/15/15 for trening/validering/test."},{"id":"overvaket","t":"overvåket læring","lag":"data","gruppe":"Læringsformer","k":1,"f":2,"d":"Modellen lærer fra eksempler der svaret er gitt — bilder merket «katt»/«hund», eposter merket «spam»/«ikke spam». Det vanligste paradigmet, og det som forutsetter mest menneskelig arbeid i forkant.","par":["uovervaket"]},{"id":"uovervaket","t":"uovervåket læring","lag":"data","gruppe":"Læringsformer","k":1,"f":2,"d":"Modellen finner struktur i data uten fasitsvar — grupperinger, mønstre, uteliggere. Klyngeanalyse er typeeksempel. Gir ofte innsikt, men vanskeligere å evaluere objektivt.","par":["overvaket"]},{"id":"forsterkning","t":"forsterkningslæring","lag":"data","gruppe":"Læringsformer","k":1,"f":2,"d":"Modellen lærer gjennom prøving og feiling i et miljø som gir belønning. Grunnlaget for AlphaGo og mange roboter. Også kjernen i RLHF — det som gjør ChatGPT hyggeligere enn rå GPT."},{"id":"selvovervaket","t":"selvovervåket læring","lag":"data","gruppe":"Læringsformer","k":0,"f":2,"d":"Modellen lager sine egne fasitsvar fra data — skjul et ord, be modellen gjette det. Mellomform mellom overvåket og uovervåket. Nøkkelen bak språkmodellenes gjennombrudd."},{"id":"datamerking","t":"datamerking","lag":"data","gruppe":"Arbeid med data","k":1,"f":1,"d":"Mennesker som merker data for trening — hvilke bilder er katter, hvilken tekst er positiv. Ofte usynlig arbeid utført billig i det globale sør. Datakvalitetens flaskehals og etiske akilleshæl.","hvor":"Ofte utkontraktert — se Mechanical Turk, Scale AI"},{"id":"finetuning","t":"finetuning","lag":"data","gruppe":"Arbeid med data","k":1,"f":2,"d":"Å trene en allerede-trent modell videre på nye, spissede data. Mye billigere enn å trene fra bunnen. En finetuned LLM kan være god på et snevert domene uten å miste all generell evne."},{"id":"tapsfunksjon","t":"tapsfunksjon","lag":"data","gruppe":"Treningsmekanikk","k":1,"f":2,"d":"Den matematiske definisjonen på hvor «feil» modellen er på et eksempel. Trening er å gjøre tapet så lite som mulig. Valg av tapsfunksjon former modellens oppførsel like mye som data gjør."},{"id":"gradient","t":"gradient descent","lag":"data","gruppe":"Treningsmekanikk","k":0,"f":2,"d":"Den dominerende treningsalgoritmen: juster parametrene i retning som reduserer tapet, gjenta. Som å gå ned en fjellside med bind for øynene — små, forsiktige steg."},{"id":"forskyvning","t":"dataforskyvning","lag":"data","gruppe":"Treningsmekanikk","k":0,"f":4,"d":"Når dataene modellen møter i drift skiller seg fra dataene den ble trent på. Model drift. Grunnen til at ML-systemer forfaller over tid og trenger reviderende tilsyn."},{"id":"zero-few","t":"zero-shot / few-shot","lag":"data","gruppe":"Treningsmekanikk","k":0,"f":4,"d":"Å løse en oppgave uten eksempler (zero-shot) eller med noen få (few-shot), uten å trene modellen om. Et kjennetegn ved dagens store språkmodeller — de kan svare på oppgaver de ikke har sett før."},{"id":"lin-reg","t":"lineær regresjon","lag":"modell","gruppe":"Klassisk ML","k":1,"f":2,"d":"Den enkleste statistiske modellen: y er en veid sum av x-ene. Over 200 år gammel. Fortsatt uslåelig når sammenhengen faktisk er lineær og du vil kunne forklare den."},{"id":"log-reg","t":"logistisk regresjon","lag":"modell","gruppe":"Klassisk ML","k":1,"f":2,"d":"Lineær regresjon tilpasset klassifisering: gir sannsynlighet for at noe tilhører en kategori. Standardverktøyet for binære utfall i statistikk og medisin."},{"id":"tre","t":"beslutningstre","lag":"modell","gruppe":"Klassisk ML","k":1,"f":2,"d":"Modellen stiller en serie ja/nei-spørsmål for å klassifisere. Lett å forstå, lett å forklare, lett å overtilpasse. Hjørnesteinen i ensemble-metoder som random forest."},{"id":"clustering","t":"clustering","lag":"modell","gruppe":"Klassisk ML","k":1,"f":2,"d":"Grupperer data uten fasit — find dem som ligner hverandre. K-means er den enkleste. Brukes til segmentering, utforskning og som forarbeid til andre analyser."},{"id":"random-forest","t":"random forest","lag":"modell","gruppe":"Klassisk ML","k":0,"f":2,"d":"Mange beslutningstrær trent på tilfeldige utvalg av data, stemmene telles opp. Vanligvis bedre enn ett tre, men mister enkelhetens forklarbarhet. Populært arbeidshestvalg."},{"id":"boosting","t":"gradient boosting","lag":"modell","gruppe":"Klassisk ML","k":0,"f":2,"d":"En annen måte å kombinere beslutningstrær på — hvert nye tre retter opp forrige trees feil. XGBoost og LightGBM er de dominerende implementasjonene. Ofte vinneren i Kaggle-konkurranser."},{"id":"svm","t":"support vector machine","lag":"modell","gruppe":"Klassisk ML","k":0,"f":2,"d":"Finner det skillet mellom klasser som har størst margin til nærmeste datapunkt. Elegant matematikk, var dominerende før dyp læring tok over. Fortsatt nyttig på små datasett."},{"id":"nn","t":"nevralt nettverk","lag":"modell","gruppe":"Nevrale","k":1,"f":2,"d":"Modell inspirert av hjernens nevroner — enheter som sender vektede signaler til hverandre i lag. Inspirasjonen er løs; matematikken er bare matrixmultiplikasjoner og ikke-lineariteter."},{"id":"cnn","t":"CNN","lag":"modell","gruppe":"Nevrale","k":0,"f":2,"d":"Konvolusjonsnettverk. Nevralt nett spesialisert for bilder — bruker små filtre som finner mønstre uansett hvor i bildet de ligger. Standardvalget for bildegjenkjenning fra 2012 til transformers overtok."},{"id":"rnn","t":"RNN","lag":"modell","gruppe":"Nevrale","k":0,"f":2,"d":"Rekurrent nevralt nett. Behandler sekvenser (tekst, tidsserier) ved å føre tilstand fra steg til steg. Dominerte språkbehandling før transformers — nå i hovedsak fortid."},{"id":"transformer","t":"transformer","lag":"modell","gruppe":"Nevrale","k":1,"f":2,"d":"Arkitekturen som driver nesten alle moderne språkmodeller og mye bildegenerering. Introdusert i 2017 («Attention is all you need»). Bruker attention til å se alle posisjoner samtidig, ikke én etter én."},{"id":"foundation","t":"foundation model","lag":"modell","gruppe":"Nevrale","k":1,"f":2,"d":"Stor modell trent på bredt datagrunnlag, ment som grunnmur for mange nedstrøms-oppgaver. GPT, Claude, Llama. AI Act kaller dem «grunnmodeller». Begrepet ble myntet av Stanford i 2021.","hvor":"AI Act bruker «grunnmodell» på norsk"},{"id":"llm","t":"LLM","lag":"llm","gruppe":"Modellen selv","k":1,"f":2,"d":"Large Language Model — stor språkmodell. En transformer trent på enorme mengder tekst for å predikere neste ord. Alt den gjør — svare, skrive, resonnere — reduseres i bunn til neste-ord-prediksjon."},{"id":"tokenisering","t":"tokenisering","lag":"llm","gruppe":"Modellen selv","k":1,"f":1,"d":"Oppdelingen av tekst i mindre biter (tokens) som modellen faktisk ser. Et token er ofte ca. 4 tegn eller en halv ordstamme. Grunnen til at pris og lengdebegrensninger alltid oppgis i tokens."},{"id":"context","t":"context window","lag":"llm","gruppe":"Modellen selv","k":1,"f":4,"d":"Hvor mye tekst modellen kan ha i «synsfeltet» samtidig — både instruks, samtale og svar. Måles i tokens. Fra noen tusen i tidlige GPT til flere millioner i nyeste modeller."},{"id":"embedding","t":"embedding","lag":"llm","gruppe":"Modellen selv","k":1,"f":2,"d":"Tall-representasjonen av tekst, bilde eller annet innhold som modellen jobber med internt. Brukes også eksternt — to teksters nærhet i embedding-rom er et mål på semantisk likhet."},{"id":"prompt","t":"prompt","lag":"llm","gruppe":"Bruken","k":1,"f":4,"d":"Teksten brukeren gir modellen — instruks, kontekst, spørsmål. Prompt engineering er kunsten å få LLM-er til å gjøre det du faktisk vil. Ofte halvveis håndverk, halvveis mystikk."},{"id":"sys-prompt","t":"system prompt","lag":"llm","gruppe":"Bruken","k":1,"f":4,"d":"Den skjulte instruksjonen som setter rammene for hvordan modellen oppfører seg — personlighet, regler, format. Brukeren ser den ikke, men den former alt modellen gjør i samtalen."},{"id":"temperatur","t":"temperatur","lag":"llm","gruppe":"Bruken","k":1,"f":4,"d":"Innstilling som styrer hvor kreativ eller forutsigbar modellen er. 0 = alltid mest sannsynlige svar, høyere tall = mer variasjon. For faktaspørsmål lav, for brainstorming høy."},{"id":"hallusinasjon","t":"hallusinasjon","lag":"llm","gruppe":"Egenskaper","k":1,"f":4,"d":"Når modellen produserer noe som høres plausibelt ut, men ikke er sant. Ikke en bug — en nødvendig konsekvens av hvordan den fungerer. Modellen vet ikke selv når den hallusinerer.","par":["xai"]},{"id":"attention","t":"attention","lag":"llm","gruppe":"Mekanikk","k":0,"f":2,"d":"Mekanismen i transformers som lar modellen vekte hvor mye hver posisjon betyr for hver annen posisjon. Hjertet i moderne LLM-er. Navnet er suggestivt men teknisk konkret — ikke bevissthet, bare matriseoperasjoner."},{"id":"autoregressiv","t":"autoregressiv generering","lag":"llm","gruppe":"Mekanikk","k":0,"f":4,"d":"Modellen produserer én token om gangen, og hver ny token legges til inputen før neste genereres. Grunnen til at svar renner inn i stedet for å komme ferdig."},{"id":"cot","t":"chain of thought","lag":"llm","gruppe":"Mekanikk","k":0,"f":4,"d":"Teknikk der modellen bes om å resonnere steg for steg før den gir svar. Forbedrer ofte matematikk og logikk betydelig. «Reasoning»-modellene gjør dette automatisk."},{"id":"icl","t":"in-context learning","lag":"llm","gruppe":"Mekanikk","k":0,"f":4,"d":"Modellen «lærer» en oppgave fra eksempler i prompten, uten å endre parametre. Ikke ekte læring — modellen glemmer alt neste gang. Mer et slags mønstergjenkjennelse i øyeblikket."},{"id":"rag","t":"RAG","lag":"llm","gruppe":"Mekanikk","k":0,"f":4,"d":"Retrieval-Augmented Generation. Modellen slår opp i en kunnskapsbase før den svarer, slik at svaret kan være aktuelt og kildebelagt. Vanlig arkitektur for chatbots mot interne dokumenter."},{"id":"promptinjection","t":"promptinjeksjon","lag":"llm","gruppe":"Mekanikk","k":0,"f":4,"d":"Angrep der ondsinnet tekst i inputen får modellen til å ignorere sine opprinnelige instruksjoner. Et grunnleggende sikkerhetsproblem i alle LLM-systemer som blander data og instrukser."},{"id":"assistent","t":"KI-assistent","lag":"system","gruppe":"Systemtyper","k":1,"f":4,"d":"KI som svarer på én forespørsel om gangen — du spør, den svarer, dialogen fortsetter. ChatGPT i standard bruk. Brukeren har kontrollen; assistenten venter på neste tur.","par":["agent"]},{"id":"agent","t":"KI-agent","lag":"system","gruppe":"Systemtyper","k":1,"f":4,"d":"KI som planlegger og utfører flere steg mot et mål, bruker verktøy underveis, og tar beslutninger uten å spørre for hver handling. Terskelen mellom assistent og agent er grad av autonomi.","par":["assistent"]},{"id":"tool-use","t":"verktøybruk","lag":"system","gruppe":"Systemtyper","k":1,"f":4,"d":"Modellens evne til å kalle eksterne funksjoner — søk, kalkulator, kode, API. Utvider modellen fra ren tekstgenerator til noe som kan handle i verden. Grunnbyggesteinen under alt agentisk."},{"id":"orkestrering","t":"orkestrering","lag":"system","gruppe":"Systemtyper","k":1,"f":4,"d":"Å styre flyten mellom flere modellkall, verktøy og delsystemer. Rammeverk som LangChain og LlamaIndex finnes for dette. Ofte her den ekte kompleksiteten ligger, ikke i selve modellen."},{"id":"mcp","t":"MCP","lag":"system","gruppe":"Systemtyper","k":1,"f":4,"d":"Model Context Protocol. Åpen standard for hvordan KI-modeller får tilgang til verktøy og data. Introdusert av Anthropic i 2024, tatt opp bredt gjennom 2025–26.","hvor":"Spesifikasjon på modelcontextprotocol.io"},{"id":"api","t":"API","lag":"system","gruppe":"Systemtyper","k":1,"f":4,"d":"Application Programming Interface — grensesnittet som lar programmer kalle en modell. Forskjellen på å bruke ChatGPT og å bygge noe med GPT ligger her."},{"id":"inferens","t":"inferens","lag":"system","gruppe":"Drift","k":1,"f":4,"d":"Modellen i bruk — når den gir ut et svar basert på trening som allerede har skjedd. Motstykket til trening. Hver inferens koster regnekraft (og penger)."},{"id":"multi-agent","t":"multi-agent","lag":"system","gruppe":"Avansert","k":0,"f":4,"d":"Flere KI-agenter som samarbeider om å løse en oppgave, ofte med spesialiserte roller. Kraftigere men mer uforutsigbart. Et aktivt forskningsområde i 2026."},{"id":"agentic-loop","t":"agentisk loop","lag":"system","gruppe":"Avansert","k":0,"f":4,"d":"Syklusen agenten går gjennom: planlegg, handle, observer, revurder. Må ha et stoppkriterium — ellers kan den gå for alltid eller gå seg vill."},{"id":"function-calling","t":"function calling","lag":"system","gruppe":"Avansert","k":0,"f":4,"d":"Konkret mekanisme for at en LLM genererer strukturerte funksjonskall som systemet rundt kan kjøre. Byggesteinen under tool use."},{"id":"deployment","t":"deployment","lag":"system","gruppe":"Drift","k":0,"f":4,"d":"Prosessen med å få en modell fra lab til produksjon. Omfatter server, ventetid, versjonskontroll, overvåking. Ofte undervurdert — mange ML-prosjekter dør her."},{"id":"latens","t":"latens","lag":"system","gruppe":"Drift","k":0,"f":4,"d":"Hvor lang tid det tar fra forespørsel til svar. For store modeller flere sekunder; for sanntidsapplikasjoner et avgjørende designvalg. Styrer ofte modellvalg mer enn ren kvalitet."},{"id":"overfit","t":"overtilpasning","lag":"eval","gruppe":"Grunnproblemer","k":1,"f":3,"d":"Modellen har memorert treningsdata heller enn å lære generelle mønstre. Ser strålende ut i trening, feiler i drift. Den klassiske fellen i all ML.","par":["underfit"]},{"id":"underfit","t":"undertilpasning","lag":"eval","gruppe":"Grunnproblemer","k":1,"f":3,"d":"Modellen er for enkel eller for dårlig trent til å fange mønstrene i data. Dårlig både i trening og drift. Lettere å oppdage enn overtilpasning.","par":["overfit"]},{"id":"bias","t":"bias","lag":"eval","gruppe":"Grunnproblemer","k":1,"f":3,"d":"Systematisk skjevhet i modellens svar. Kan være teknisk (modellen bommer likt hver gang) eller sosial (modellen forsterker fordommer i treningsdata). Begge betydningene lever side om side.","par":["varians"]},{"id":"varians","t":"varians","lag":"eval","gruppe":"Grunnproblemer","k":1,"f":3,"d":"Hvor mye modellens svar varierer med endringer i treningsdata. Høy varians = ustabil modell. Det klassiske bias-varians-avveiningen former nesten alt modellvalg.","par":["bias"]},{"id":"kryssval","t":"kryssvalidering","lag":"eval","gruppe":"Metoder","k":1,"f":3,"d":"Teknikk der data deles i k deler og modellen trenes k ganger, hver gang med en annen del som test. Gir mer robust estimat av ytelse enn én enkel splitt."},{"id":"benchmark","t":"benchmark","lag":"eval","gruppe":"Metoder","k":1,"f":3,"d":"Standardisert test som sammenligner modeller på samme oppgave. MMLU, HumanEval, GLUE. Nyttig for sammenligning, men modeller som optimaliseres for benchmarks blir ofte dårligere i reell bruk."},{"id":"presisjon","t":"presisjon","lag":"eval","gruppe":"Metrikker","k":1,"f":3,"d":"Av det modellen sa var positivt, hvor mye var faktisk positivt. Viktig når falske positive koster mye — f.eks. spam-filter som ikke skal fange ekte eposter.","par":["recall"]},{"id":"recall","t":"tilbakekalling","lag":"eval","gruppe":"Metrikker","k":1,"f":3,"d":"Av alt som faktisk var positivt, hvor mye fant modellen. Viktig når falske negative koster mye — f.eks. kreftscreening som ikke skal overse tilfeller.","par":["presisjon"]},{"id":"f1","t":"F1-skår","lag":"eval","gruppe":"Metrikker","k":0,"f":3,"d":"Harmonisk gjennomsnitt av presisjon og tilbakekalling. Ett tall som tvinger fram balanse mellom de to. Standardmål når du vil sammenligne modeller på ujevnt fordelte klasser."},{"id":"roc","t":"ROC-kurve","lag":"eval","gruppe":"Metrikker","k":0,"f":3,"d":"Graf som viser forholdet mellom sanne og falske positive ved ulike terskelverdier. Arealet under kurven (AUC) oppsummerer modellen uavhengig av hvor terskelen settes."},{"id":"konfus","t":"konfusjonsmatrise","lag":"eval","gruppe":"Metrikker","k":0,"f":3,"d":"Tabell som viser sanne vs predikerte klasser — hvor mange havner i hver celle. Grunnoversikten over hva modellen gjør riktig og galt, og mellom hvilke kategorier den forveksler."},{"id":"generalisering","t":"generaliseringsfeil","lag":"eval","gruppe":"Metrikker","k":0,"f":3,"d":"Forskjellen mellom modellens ytelse på treningsdata og på nye data. Målet med all ML er å gjøre denne så liten som mulig."},{"id":"holdout","t":"hold-out","lag":"eval","gruppe":"Metoder","k":0,"f":3,"d":"Enklere alternativ til kryssvalidering: skill ut et testsett én gang og la det ligge urørt. Raskere, men mer avhengig av at tilfeldigheten bak splitten var fornuftig."},{"id":"imputering","t":"imputering","lag":"anv","gruppe":"Dataforedling","k":1,"f":4,"d":"Å fylle inn manglende verdier i datasett ved hjelp av modeller. Klassisk anvendelse i statistikkproduksjon — fra enkle middelverdier til moderne ML-baserte metoder."},{"id":"auto-koding","t":"automatisk koding","lag":"anv","gruppe":"Dataforedling","k":1,"f":4,"d":"Maskinell tildeling av koder fra klassifikasjoner — næringskode, yrkeskode, varegruppe — til tekstbeskrivelser. Reduserer manuelt arbeid dramatisk, men krever god treningsbase."},{"id":"editering","t":"editering","lag":"anv","gruppe":"Dataforedling","k":1,"f":4,"d":"Automatisk oppdagelse og korrigering av feil i statistiske data. ML brukes for å flagge mistenkelige verdier og foreslå korrigeringer, ofte kombinert med regelbasert editering."},{"id":"syntetiske","t":"syntetiske data","lag":"anv","gruppe":"Personvern","k":1,"f":4,"d":"Kunstig genererte data som bevarer statistiske egenskaper fra reelle data, uten å avsløre individer. Brukes for personvernvennlig deling og for å trene modeller der ekte data er sensitive."},{"id":"anonymisering","t":"anonymisering","lag":"anv","gruppe":"Personvern","k":1,"f":5,"d":"Å fjerne eller forvrenge opplysninger som kan identifisere personer. ML brukes både for å anonymisere og for å avsløre at tilsynelatende anonyme data kan re-identifiseres. Katt og mus."},{"id":"prediksjon","t":"prediksjon","lag":"anv","gruppe":"Analyse","k":1,"f":4,"d":"Modellen gir et tall eller en kategori som svar. Grunnoppgaven i det meste av ML. I statistikk-sammenheng ofte forsiktig brukt — inferens og beskrivelse står sterkere tradisjonelt."},{"id":"klassifisering","t":"klassifisering","lag":"anv","gruppe":"Analyse","k":1,"f":4,"d":"Spesialtilfellet av prediksjon der svaret er en av et endelig antall kategorier. Spam/ikke spam, næring A/B/C. Det vanligste bruksområdet i praktisk ML."},{"id":"nowcasting","t":"nowcasting","lag":"anv","gruppe":"Analyse","k":1,"f":4,"d":"Estimering av tilstanden akkurat nå eller for nær fortid, før offisielle tall er klare. Viktig i konjunkturstatistikk. Kombinerer tradisjonelle indikatorer med nyere datakilder — søk, transaksjoner, satellitt."},{"id":"tekstmining","t":"tekstmining","lag":"anv","gruppe":"Analyse","k":0,"f":4,"d":"Automatisk utvinning av struktur og mening fra ustrukturert tekst. Stillingsannonser, åpne svar i spørreundersøkelser, nyhetsstrømmer. LLM-er har gjort dette dramatisk kraftigere."},{"id":"bilde-klass","t":"bildeklassifisering","lag":"anv","gruppe":"Analyse","k":0,"f":4,"d":"Automatisk kategorisering av bilder. Brukes i SSB bl.a. til bygningstyper fra flyfoto, arealbruk fra satellittbilder. Modne modeller, men krever god bakkesannhet for trening."},{"id":"record-linkage","t":"record linkage","lag":"anv","gruppe":"Dataforedling","k":0,"f":4,"d":"Automatisk kobling av poster om samme enhet på tvers av datakilder, uten felles nøkkel. ML brukes til å vurdere hvor sannsynlig to poster er samme person eller foretak."},{"id":"ensemble","t":"ensemble-metode","lag":"anv","gruppe":"Analyse","k":0,"f":2,"d":"Flere modeller kombinert gir ofte bedre resultat enn én. Random forest er et eksempel. I statistikkproduksjon nyttig når ulike metoder fanger ulike aspekter av et fenomen."},{"id":"ai-act","t":"AI Act","lag":"styring","gruppe":"Regulering","k":1,"f":5,"d":"EUs forordning om kunstig intelligens, i kraft 2025. Risikobasert rammeverk som forbyr enkelte systemer og stiller strenge krav til høyrisiko. Gjelder også i Norge gjennom EØS.","hvor":"EU-forordning 2024/1689"},{"id":"hoyrisiko","t":"høyrisiko-KI","lag":"styring","gruppe":"Regulering","k":1,"f":5,"d":"Kategori i AI Act for systemer med betydelig potensiale for skade — rettssystem, utdanning, arbeidsliv, kritisk infrastruktur. Krever konformitetsvurdering, dokumentasjon, menneskelig tilsyn.","par":["forbudt"]},{"id":"forbudt","t":"forbudte KI-systemer","lag":"styring","gruppe":"Regulering","k":1,"f":5,"d":"Systemer AI Act ikke tillater i det hele tatt — sosial scoring av myndigheter, ubegrenset ansiktsgjenkjenning i det offentlige rom, manipulativ KI som utnytter sårbarhet.","par":["hoyrisiko"]},{"id":"deployer","t":"deployer","lag":"styring","gruppe":"Roller","k":1,"f":5,"d":"Den som tar et KI-system i bruk for egne formål. SSB er deployer når vi bruker en modell andre har bygget. Deployers har plikter under AI Act, mindre omfattende enn providers.","par":["provider"]},{"id":"provider","t":"provider","lag":"styring","gruppe":"Roller","k":1,"f":5,"d":"Den som utvikler et KI-system og setter det på markedet. OpenAI er provider av GPT, SSB er provider hvis vi lager en egen modell for publikum. Hovedansvaret under AI Act ligger her.","par":["deployer"]},{"id":"gdpr","t":"GDPR","lag":"styring","gruppe":"Regulering","k":1,"f":5,"d":"Personvernforordningen. AI Act supplerer, erstatter ikke. For KI som behandler personopplysninger gjelder begge regelverk samtidig — og ofte er GDPR det strammeste."},{"id":"pvk","t":"personvernkonsekvensvurdering","lag":"styring","gruppe":"Regulering","k":1,"f":5,"d":"DPIA. Obligatorisk vurdering før behandling av personopplysninger med høy risiko. For KI-systemer som behandler persondata, overlapper denne med AI Act-dokumentasjonen.","hvor":"Datatilsynet"},{"id":"ki-litt","t":"KI-litterasitet","lag":"styring","gruppe":"Praksis","k":0,"f":5,"d":"Evnen til å forstå, vurdere og bruke KI kritisk. AI Act stiller krav om tilstrekkelig litterasitet hos alle som bruker KI-systemer i arbeid. Nytt juridisk begrep, uklart hva som er «tilstrekkelig»."},{"id":"transparens","t":"transparens","lag":"styring","gruppe":"Praksis","k":0,"f":5,"d":"Krav om at brukere informeres om at de møter KI, at innhold er KI-generert, eller at en beslutning er tatt av et KI-system. Enklere å formulere enn å gjennomføre meningsfylt."},{"id":"auditering","t":"auditering","lag":"styring","gruppe":"Praksis","k":0,"f":5,"d":"Systematisk gjennomgang av KI-systemer — ytelse, bias, etterlevelse. Kan være internt eller av tredjepart. AI Act krever auditering for høyrisikosystemer, men metodikken er fortsatt umoden."},{"id":"dokplikt","t":"dokumentasjonsplikt","lag":"styring","gruppe":"Praksis","k":0,"f":5,"d":"Krav om å dokumentere treningsdata, modellens egenskaper, risikoanalyser og driftshistorikk. Varierer med risikokategori. Ofte den konkrete leveransen når teori møter praksis."},{"id":"sandkasse","t":"regulatorisk sandkasse","lag":"styring","gruppe":"Praksis","k":0,"f":5,"d":"Avgrenset miljø der aktører kan teste KI-løsninger under tilsyn fra tilsynsmyndighet. Datatilsynet har en i Norge. Tanken: lære sammen før reglene stivner."},{"id":"hype","t":"hype-syklus","lag":"kritisk","gruppe":"Debattrammer","k":1,"f":6,"d":"Mønsteret av overdreven forventning, skuffelse og gradvis modning som ny teknologi gjennomgår. Gartner-kurven. KI er inne i sin tredje eller fjerde syklus — og hver gang er «denne gangen er annerledes»."},{"id":"antropo","t":"antropomorfisering","lag":"kritisk","gruppe":"Debattrammer","k":1,"f":6,"d":"Å tilskrive maskiner menneskelige egenskaper — forståelse, intensjon, følelser. Når LLM-er skriver «jeg tenker», er det en språklig konvensjon, ikke en påstand om indre liv. Vanlig feilkilde."},{"id":"xai","t":"forklarbarhet (XAI)","lag":"kritisk","gruppe":"Debattrammer","k":1,"f":6,"d":"Evnen til å gjøre rede for hvorfor en modell ga et bestemt svar. Lett for lineær regresjon, krevende for dype nevrale nett, svært vanskelig for LLM-er. Aktivt forskningsområde med usikker fremgang.","par":["hallusinasjon"]},{"id":"alignment","t":"alignment","lag":"kritisk","gruppe":"Debattrammer","k":1,"f":6,"d":"Spørsmålet om hvorvidt KI-systemers mål sammenfaller med menneskelige verdier. Teknisk et optimeringsproblem, filosofisk uendelig vanskelig fordi menneskelige verdier ikke er entydige."},{"id":"aug-aut","t":"augmentering vs automatisering","lag":"kritisk","gruppe":"Debattrammer","k":1,"f":6,"d":"To fundamentalt ulike mål med KI: støtte mennesker som gjør jobben (augmentering), eller erstatte dem (automatisering). Valget er sjelden rent teknisk — det reflekterer hvem som eier gevinsten."},{"id":"ansvar","t":"ansvarlighet","lag":"kritisk","gruppe":"Debattrammer","k":1,"f":6,"d":"Spørsmålet om hvem som er ansvarlig når et KI-system gjør feil. Utvikler? Deployer? Bruker? Ingen? AI Act forsøker å fordele, men grenseoppgangene er fortsatt uavklarte."},{"id":"kontroll","t":"kontrollproblemet","lag":"kritisk","gruppe":"Lengre horisont","k":0,"f":6,"d":"Spørsmålet om hvordan vi kan sikre at stadig kraftigere KI-systemer forblir under meningsfull menneskelig kontroll. Eksistensiell risiko-diskurs. Mer teoretisk enn praktisk i 2026, men ikke uten grunn."},{"id":"agi","t":"AGI","lag":"kritisk","gruppe":"Lengre horisont","k":0,"f":6,"d":"Artificial General Intelligence. Hypotetisk KI med menneskelik generell kognitiv evne. Begrepet er bevisst uklart — både drivkraft for industrien og angrepspunkt for kritikere. Ingen enighet om når, hvordan eller om det kommer."},{"id":"deskilling","t":"deskilling","lag":"kritisk","gruppe":"Konsekvenser","k":0,"f":6,"d":"Når bruk av KI svekker brukerens egen kompetanse over tid. Piloter som mister evnen å fly manuelt, leger som mister diagnostisk teft. Vel dokumentert i andre felt, nå relevant for kontoryrker."},{"id":"ki-vask","t":"KI-vask","lag":"kritisk","gruppe":"Konsekvenser","k":0,"f":6,"d":"Markedsføring av tradisjonelle systemer som «KI-drevne» uten reelt innhold. Også: pynting av beslutninger med en KI-vurdering for å virke mer objektive. Parallell til greenwashing."},{"id":"autonomi","t":"autonomi","lag":"kritisk","gruppe":"Debattrammer","k":0,"f":6,"d":"Graden av uavhengig handlerom et KI-system har. Spenner fra ingen (forslag til menneske) til full (handler uten tilsyn). Mye av dagens KI-debatt handler egentlig om hvor på denne skalaen vi vil være."}],"edges":[{"a":"ki","b":"ml","type":"par","w":2.5},{"a":"modell","b":"algoritme","type":"par","w":2.5},{"a":"symbolsk","b":"nevral","type":"par","w":2.5},{"a":"treningsdata","b":"testdata","type":"par","w":2.5},{"a":"overvaket","b":"uovervaket","type":"par","w":2.5},{"a":"hallusinasjon","b":"xai","type":"par","w":2.5},{"a":"assistent","b":"agent","type":"par","w":2.5},{"a":"overfit","b":"underfit","type":"par","w":2.5},{"a":"bias","b":"varians","type":"par","w":2.5},{"a":"presisjon","b":"recall","type":"par","w":2.5},{"a":"hoyrisiko","b":"forbudt","type":"par","w":2.5},{"a":"deployer","b":"provider","type":"par","w":2.5},{"a":"dyp-laering","b":"ml","type":"ref","w":0.6},{"a":"generativ-ki","b":"ki","type":"ref","w":0.6},{"a":"modell","b":"prediksjon","type":"ref","w":0.6},{"a":"algoritme","b":"ml","type":"ref","w":0.6},{"a":"parametre","b":"modell","type":"ref","w":0.6},{"a":"stat-laering","b":"ml","type":"ref","w":0.6},{"a":"stat-laering","b":"inferens","type":"ref","w":0.6},{"a":"symbolsk","b":"ki","type":"ref","w":0.6},{"a":"nevral","b":"ki","type":"ref","w":0.6},{"a":"smal-generell","b":"ki","type":"ref","w":0.6},{"a":"smal-generell","b":"agi","type":"ref","w":0.6},{"a":"treningsdata","b":"modell","type":"ref","w":0.6},{"a":"testdata","b":"modell","type":"ref","w":0.6},{"a":"overvaket","b":"modell","type":"ref","w":0.6},{"a":"uovervaket","b":"modell","type":"ref","w":0.6},{"a":"forsterkning","b":"modell","type":"ref","w":0.6},{"a":"selvovervaket","b":"modell","type":"ref","w":0.6},{"a":"finetuning","b":"modell","type":"ref","w":0.6},{"a":"finetuning","b":"llm","type":"ref","w":0.6},{"a":"tapsfunksjon","b":"modell","type":"ref","w":0.6},{"a":"gradient","b":"parametre","type":"ref","w":0.6},{"a":"forskyvning","b":"ml","type":"ref","w":0.6},{"a":"forskyvning","b":"modell","type":"ref","w":0.6},{"a":"zero-few","b":"modell","type":"ref","w":0.6},{"a":"lin-reg","b":"modell","type":"ref","w":0.6},{"a":"log-reg","b":"lin-reg","type":"ref","w":0.6},{"a":"log-reg","b":"klassifisering","type":"ref","w":0.6},{"a":"tre","b":"modell","type":"ref","w":0.6},{"a":"tre","b":"random-forest","type":"ref","w":0.6},{"a":"tre","b":"ensemble","type":"ref","w":0.6},{"a":"svm","b":"dyp-laering","type":"ref","w":0.6},{"a":"nn","b":"modell","type":"ref","w":0.6},{"a":"cnn","b":"transformer","type":"ref","w":0.6},{"a":"rnn","b":"transformer","type":"ref","w":0.6},{"a":"transformer","b":"attention","type":"ref","w":0.6},{"a":"foundation","b":"modell","type":"ref","w":0.6},{"a":"foundation","b":"ai-act","type":"ref","w":0.6},{"a":"llm","b":"transformer","type":"ref","w":0.6},{"a":"llm","b":"prediksjon","type":"ref","w":0.6},{"a":"tokenisering","b":"modell","type":"ref","w":0.6},{"a":"context","b":"modell","type":"ref","w":0.6},{"a":"embedding","b":"modell","type":"ref","w":0.6},{"a":"prompt","b":"modell","type":"ref","w":0.6},{"a":"prompt","b":"llm","type":"ref","w":0.6},{"a":"sys-prompt","b":"modell","type":"ref","w":0.6},{"a":"temperatur","b":"modell","type":"ref","w":0.6},{"a":"hallusinasjon","b":"modell","type":"ref","w":0.6},{"a":"attention","b":"modell","type":"ref","w":0.6},{"a":"attention","b":"llm","type":"ref","w":0.6},{"a":"autoregressiv","b":"modell","type":"ref","w":0.6},{"a":"cot","b":"modell","type":"ref","w":0.6},{"a":"icl","b":"modell","type":"ref","w":0.6},{"a":"icl","b":"parametre","type":"ref","w":0.6},{"a":"icl","b":"prompt","type":"ref","w":0.6},{"a":"rag","b":"ki","type":"ref","w":0.6},{"a":"rag","b":"modell","type":"ref","w":0.6},{"a":"promptinjection","b":"modell","type":"ref","w":0.6},{"a":"promptinjection","b":"llm","type":"ref","w":0.6},{"a":"assistent","b":"ki","type":"ref","w":0.6},{"a":"agent","b":"ki","type":"ref","w":0.6},{"a":"agent","b":"autonomi","type":"ref","w":0.6},{"a":"tool-use","b":"modell","type":"ref","w":0.6},{"a":"tool-use","b":"api","type":"ref","w":0.6},{"a":"orkestrering","b":"modell","type":"ref","w":0.6},{"a":"mcp","b":"ki","type":"ref","w":0.6},{"a":"mcp","b":"modell","type":"ref","w":0.6},{"a":"api","b":"modell","type":"ref","w":0.6},{"a":"inferens","b":"modell","type":"ref","w":0.6},{"a":"multi-agent","b":"ki","type":"ref","w":0.6},{"a":"multi-agent","b":"agent","type":"ref","w":0.6},{"a":"function-calling","b":"llm","type":"ref","w":0.6},{"a":"deployment","b":"ki","type":"ref","w":0.6},{"a":"deployment","b":"ml","type":"ref","w":0.6},{"a":"deployment","b":"modell","type":"ref","w":0.6},{"a":"latens","b":"modell","type":"ref","w":0.6},{"a":"overfit","b":"ml","type":"ref","w":0.6},{"a":"overfit","b":"modell","type":"ref","w":0.6},{"a":"overfit","b":"treningsdata","type":"ref","w":0.6},{"a":"underfit","b":"modell","type":"ref","w":0.6},{"a":"bias","b":"modell","type":"ref","w":0.6},{"a":"bias","b":"treningsdata","type":"ref","w":0.6},{"a":"varians","b":"modell","type":"ref","w":0.6},{"a":"varians","b":"treningsdata","type":"ref","w":0.6},{"a":"kryssval","b":"modell","type":"ref","w":0.6},{"a":"benchmark","b":"modell","type":"ref","w":0.6},{"a":"presisjon","b":"modell","type":"ref","w":0.6},{"a":"recall","b":"modell","type":"ref","w":0.6},{"a":"f1","b":"modell","type":"ref","w":0.6},{"a":"f1","b":"presisjon","type":"ref","w":0.6},{"a":"f1","b":"recall","type":"ref","w":0.6},{"a":"roc","b":"modell","type":"ref","w":0.6},{"a":"konfus","b":"modell","type":"ref","w":0.6},{"a":"generalisering","b":"ml","type":"ref","w":0.6},{"a":"generalisering","b":"modell","type":"ref","w":0.6},{"a":"generalisering","b":"treningsdata","type":"ref","w":0.6},{"a":"holdout","b":"kryssval","type":"ref","w":0.6},{"a":"imputering","b":"ml","type":"ref","w":0.6},{"a":"imputering","b":"modell","type":"ref","w":0.6},{"a":"editering","b":"ml","type":"ref","w":0.6},{"a":"syntetiske","b":"modell","type":"ref","w":0.6},{"a":"anonymisering","b":"ml","type":"ref","w":0.6},{"a":"prediksjon","b":"ml","type":"ref","w":0.6},{"a":"prediksjon","b":"inferens","type":"ref","w":0.6},{"a":"klassifisering","b":"ml","type":"ref","w":0.6},{"a":"klassifisering","b":"prediksjon","type":"ref","w":0.6},{"a":"tekstmining","b":"llm","type":"ref","w":0.6},{"a":"bilde-klass","b":"modell","type":"ref","w":0.6},{"a":"record-linkage","b":"ml","type":"ref","w":0.6},{"a":"ensemble","b":"modell","type":"ref","w":0.6},{"a":"ensemble","b":"random-forest","type":"ref","w":0.6},{"a":"hoyrisiko","b":"ai-act","type":"ref","w":0.6},{"a":"forbudt","b":"ki","type":"ref","w":0.6},{"a":"forbudt","b":"ai-act","type":"ref","w":0.6},{"a":"deployer","b":"ki","type":"ref","w":0.6},{"a":"deployer","b":"modell","type":"ref","w":0.6},{"a":"deployer","b":"ai-act","type":"ref","w":0.6},{"a":"provider","b":"ki","type":"ref","w":0.6},{"a":"provider","b":"modell","type":"ref","w":0.6},{"a":"provider","b":"ai-act","type":"ref","w":0.6},{"a":"gdpr","b":"ki","type":"ref","w":0.6},{"a":"gdpr","b":"ai-act","type":"ref","w":0.6},{"a":"pvk","b":"ki","type":"ref","w":0.6},{"a":"pvk","b":"ai-act","type":"ref","w":0.6},{"a":"ki-litt","b":"ki","type":"ref","w":0.6},{"a":"ki-litt","b":"ai-act","type":"ref","w":0.6},{"a":"transparens","b":"ki","type":"ref","w":0.6},{"a":"auditering","b":"ki","type":"ref","w":0.6},{"a":"auditering","b":"bias","type":"ref","w":0.6},{"a":"auditering","b":"ai-act","type":"ref","w":0.6},{"a":"dokplikt","b":"modell","type":"ref","w":0.6},{"a":"dokplikt","b":"treningsdata","type":"ref","w":0.6},{"a":"sandkasse","b":"ki","type":"ref","w":0.6},{"a":"hype","b":"ki","type":"ref","w":0.6},{"a":"antropo","b":"llm","type":"ref","w":0.6},{"a":"xai","b":"modell","type":"ref","w":0.6},{"a":"xai","b":"lin-reg","type":"ref","w":0.6},{"a":"xai","b":"llm","type":"ref","w":0.6},{"a":"alignment","b":"ki","type":"ref","w":0.6},{"a":"aug-aut","b":"ki","type":"ref","w":0.6},{"a":"ansvar","b":"ki","type":"ref","w":0.6},{"a":"ansvar","b":"ai-act","type":"ref","w":0.6},{"a":"ansvar","b":"deployer","type":"ref","w":0.6},{"a":"kontroll","b":"ki","type":"ref","w":0.6},{"a":"agi","b":"ki","type":"ref","w":0.6},{"a":"deskilling","b":"ki","type":"ref","w":0.6},{"a":"ki-vask","b":"ki","type":"ref","w":0.6},{"a":"autonomi","b":"ki","type":"ref","w":0.6},{"a":"dyp-laering","b":"generativ-ki","type":"gruppe","w":0.35},{"a":"algoritme","b":"parametre","type":"gruppe","w":0.35},{"a":"stat-laering","b":"symbolsk","type":"gruppe","w":0.35},{"a":"nevral","b":"smal-generell","type":"gruppe","w":0.35},{"a":"testdata","b":"valideringsdata","type":"gruppe","w":0.35},{"a":"uovervaket","b":"forsterkning","type":"gruppe","w":0.35},{"a":"forsterkning","b":"selvovervaket","type":"gruppe","w":0.35},{"a":"datamerking","b":"finetuning","type":"gruppe","w":0.35},{"a":"tapsfunksjon","b":"gradient","type":"gruppe","w":0.35},{"a":"gradient","b":"forskyvning","type":"gruppe","w":0.35},{"a":"forskyvning","b":"zero-few","type":"gruppe","w":0.35},{"a":"log-reg","b":"tre","type":"gruppe","w":0.35},{"a":"tre","b":"clustering","type":"gruppe","w":0.35},{"a":"clustering","b":"random-forest","type":"gruppe","w":0.35},{"a":"random-forest","b":"boosting","type":"gruppe","w":0.35},{"a":"boosting","b":"svm","type":"gruppe","w":0.35},{"a":"nn","b":"cnn","type":"gruppe","w":0.35},{"a":"cnn","b":"rnn","type":"gruppe","w":0.35},{"a":"transformer","b":"foundation","type":"gruppe","w":0.35},{"a":"llm","b":"tokenisering","type":"gruppe","w":0.35},{"a":"tokenisering","b":"context","type":"gruppe","w":0.35},{"a":"context","b":"embedding","type":"gruppe","w":0.35},{"a":"prompt","b":"sys-prompt","type":"gruppe","w":0.35},{"a":"sys-prompt","b":"temperatur","type":"gruppe","w":0.35},{"a":"attention","b":"autoregressiv","type":"gruppe","w":0.35},{"a":"autoregressiv","b":"cot","type":"gruppe","w":0.35},{"a":"cot","b":"icl","type":"gruppe","w":0.35},{"a":"icl","b":"rag","type":"gruppe","w":0.35},{"a":"rag","b":"promptinjection","type":"gruppe","w":0.35},{"a":"agent","b":"tool-use","type":"gruppe","w":0.35},{"a":"tool-use","b":"orkestrering","type":"gruppe","w":0.35},{"a":"orkestrering","b":"mcp","type":"gruppe","w":0.35},{"a":"mcp","b":"api","type":"gruppe","w":0.35},{"a":"inferens","b":"deployment","type":"gruppe","w":0.35},{"a":"deployment","b":"latens","type":"gruppe","w":0.35},{"a":"multi-agent","b":"agentic-loop","type":"gruppe","w":0.35},{"a":"agentic-loop","b":"function-calling","type":"gruppe","w":0.35},{"a":"underfit","b":"bias","type":"gruppe","w":0.35},{"a":"kryssval","b":"benchmark","type":"gruppe","w":0.35},{"a":"benchmark","b":"holdout","type":"gruppe","w":0.35},{"a":"f1","b":"roc","type":"gruppe","w":0.35},{"a":"roc","b":"konfus","type":"gruppe","w":0.35},{"a":"konfus","b":"generalisering","type":"gruppe","w":0.35},{"a":"imputering","b":"auto-koding","type":"gruppe","w":0.35},{"a":"auto-koding","b":"editering","type":"gruppe","w":0.35},{"a":"editering","b":"record-linkage","type":"gruppe","w":0.35},{"a":"syntetiske","b":"anonymisering","type":"gruppe","w":0.35},{"a":"klassifisering","b":"nowcasting","type":"gruppe","w":0.35},{"a":"nowcasting","b":"tekstmining","type":"gruppe","w":0.35},{"a":"tekstmining","b":"bilde-klass","type":"gruppe","w":0.35},{"a":"bilde-klass","b":"ensemble","type":"gruppe","w":0.35},{"a":"forbudt","b":"gdpr","type":"gruppe","w":0.35},{"a":"gdpr","b":"pvk","type":"gruppe","w":0.35},{"a":"ki-litt","b":"transparens","type":"gruppe","w":0.35},{"a":"transparens","b":"auditering","type":"gruppe","w":0.35},{"a":"auditering","b":"dokplikt","type":"gruppe","w":0.35},{"a":"dokplikt","b":"sandkasse","type":"gruppe","w":0.35},{"a":"hype","b":"antropo","type":"gruppe","w":0.35},{"a":"antropo","b":"xai","type":"gruppe","w":0.35},{"a":"xai","b":"alignment","type":"gruppe","w":0.35},{"a":"alignment","b":"aug-aut","type":"gruppe","w":0.35},{"a":"aug-aut","b":"ansvar","type":"gruppe","w":0.35},{"a":"ansvar","b":"autonomi","type":"gruppe","w":0.35},{"a":"kontroll","b":"agi","type":"gruppe","w":0.35},{"a":"deskilling","b":"ki-vask","type":"gruppe","w":0.35}],"lag":[{"id":"grunn","navn":"Grunnbegreper","und":"orienteringen i KI-landskapet"},{"id":"data","navn":"Data og læring","und":"hvordan modeller lærer"},{"id":"modell","navn":"Modellfamilier","und":"hvilke modeller som finnes"},{"id":"llm","navn":"Språkmodeller og generativ KI","und":"det moderne landskapet"},{"id":"system","navn":"KI-systemer","und":"hva som bygges med KI"},{"id":"eval","navn":"Evaluering og kvalitet","und":"hvordan vi vurderer modeller"},{"id":"anv","navn":"Anvendelser i statistikkproduksjon","und":"hva KI brukes til i offisiell statistikk"},{"id":"styring","navn":"Styring og regulering","und":"rammer rundt KI-bruk"},{"id":"kritisk","navn":"Kritiske begreper","und":"det som sitter i debatten"}],"faser":[{"n":1,"navn":"Forberedelse","und":"data, oppgave, valg av tilnærming"},{"n":2,"navn":"Trening","und":"modellen lærer fra data"},{"n":3,"navn":"Evaluering","und":"hvor god er modellen"},{"n":4,"navn":"Drift","und":"modellen i bruk"},{"n":5,"navn":"Styring","und":"ansvar, dokumentasjon, kontroll"},{"n":6,"navn":"Refleksjon","und":"kritisk vurdering og debatt"}]}</script>
+<script>
+const DATA = JSON.parse(document.getElementById("data").textContent);
+const ROWS = DATA.rows, EDGES = DATA.edges, LAG = DATA.lag, FASER = DATA.faser;
+const KART = {}; ROWS.forEach(r => KART[r.id] = r);
+const LAGKART = {}; LAG.forEach(l => LAGKART[l.id] = l);
+const REDUSERT_MOTION = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+const state = {valgt:null, sok:"", utvidet:false, over:null};
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+/* ---------- 3D graf ---------- */
+
+const canvas = $("graf");
+const ctx = canvas.getContext("2d");
+let DPR = Math.min(window.devicePixelRatio || 1, 2);
+let W = 0, H = 0;
+
+const NODER = ROWS.map((r, i) => {
+  const phi = Math.acos(1 - 2 * (i + 0.5) / ROWS.length);
+  const theta = Math.PI * (1 + Math.sqrt(5)) * i;
+  const R = 260;
+  return {
+    id: r.id, r: r, lag: r.lag, k: r.k,
+    x: R * Math.sin(phi) * Math.cos(theta),
+    y: R * Math.sin(phi) * Math.sin(theta),
+    z: R * Math.cos(phi),
+    vx:0, vy:0, vz:0, px:0, py:0, pz:0, pr:0
+  };
+});
+const NIX = {}; NODER.forEach(n => NIX[n.id] = n);
+const KANTER = EDGES.map(e => ({a:NIX[e.a], b:NIX[e.b], type:e.type, w:e.w})).filter(e => e.a && e.b);
+
+let angY = 0.3, angX = -0.15;
+let mål_angY = angY, mål_angX = angX;
+let zoom = 1;
+let alpha = 1;
+let autoRot = !REDUSERT_MOTION;
+
+function simuler(){
+  const N = NODER.length;
+  for(let i = 0; i < N; i++){
+    const a = NODER[i];
+    for(let j = i + 1; j < N; j++){
+      const b = NODER[j];
+      let dx = b.x - a.x, dy = b.y - a.y, dz = b.z - a.z;
+      let d2 = dx*dx + dy*dy + dz*dz;
+      if(d2 < 0.01) d2 = 0.01;
+      const d = Math.sqrt(d2);
+      const f = 900 / d2;
+      dx /= d; dy /= d; dz /= d;
+      a.vx -= dx * f; a.vy -= dy * f; a.vz -= dz * f;
+      b.vx += dx * f; b.vy += dy * f; b.vz += dz * f;
+      const min = 14;
+      if(d < min){
+        const push = (min - d) * 0.5;
+        a.vx -= dx * push; a.vy -= dy * push; a.vz -= dz * push;
+        b.vx += dx * push; b.vy += dy * push; b.vz += dz * push;
+      }
+    }
+  }
+  KANTER.forEach(k => {
+    let dx = k.b.x - k.a.x, dy = k.b.y - k.a.y, dz = k.b.z - k.a.z;
+    const d = Math.sqrt(dx*dx + dy*dy + dz*dz) || 0.01;
+    const mål = k.type === "par" ? 44 : k.type === "ref" ? 78 : 55;
+    const f = (d - mål) * 0.015 * k.w;
+    dx /= d; dy /= d; dz /= d;
+    k.a.vx += dx * f; k.a.vy += dy * f; k.a.vz += dz * f;
+    k.b.vx -= dx * f; k.b.vy -= dy * f; k.b.vz -= dz * f;
+  });
+  NODER.forEach(n => {
+    n.vx += -n.x * 0.002; n.vy += -n.y * 0.002; n.vz += -n.z * 0.002;
+    n.vx *= 0.78; n.vy *= 0.78; n.vz *= 0.78;
+    n.x += n.vx * alpha; n.y += n.vy * alpha; n.z += n.vz * alpha;
+  });
+  alpha = Math.max(0.05, alpha * 0.99);
+}
+for(let i = 0; i < 220; i++) simuler();
+alpha = 0.25;
+
+function projiser(){
+  const cy = Math.cos(angY), sy = Math.sin(angY);
+  const cx = Math.cos(angX), sx = Math.sin(angX);
+  const persp = 700;
+  const cx0 = W / 2, cy0 = H / 2;
+  const zoomEff = zoom * Math.min(W, H) / 700;
+  for(const n of NODER){
+    let x = n.x * cy + n.z * sy;
+    let z = -n.x * sy + n.z * cy;
+    let y = n.y * cx - z * sx;
+    z = n.y * sx + z * cx;
+    const s = persp / (persp + z);
+    n.px = cx0 + x * s * zoomEff;
+    n.py = cy0 + y * s * zoomEff;
+    n.pz = z;
+    n.pr = (3.4 + (n.k ? 1.6 : 0)) * s * zoomEff;
+  }
+}
+
+function fargeAv(id){
+  const cs = getComputedStyle(document.documentElement);
+  return cs.getPropertyValue("--l-" + id).trim() || "#666";
+}
+const LAGFARGE = {}; LAG.forEach(l => LAGFARGE[l.id] = fargeAv(l.id));
+
+function tegn(){
+  if(!ctx || !W) return;
+  ctx.clearRect(0, 0, W, H);
+  projiser();
+
+  const fokus = state.valgt || state.over;
+  const naboer = new Set();
+  if(fokus){
+    naboer.add(fokus);
+    KANTER.forEach(k => {
+      if(k.a.id === fokus) naboer.add(k.b.id);
+      if(k.b.id === fokus) naboer.add(k.a.id);
+    });
+  }
+
+  const sortKanter = [...KANTER].sort((a,b) => (a.a.pz + a.b.pz) - (b.a.pz + b.b.pz));
+  sortKanter.forEach(k => {
+    if(!state.utvidet && (!k.a.k || !k.b.k) && k.type !== "par") return;
+    const zSnitt = (k.a.pz + k.b.pz) / 2;
+    let a = Math.max(0.05, 0.25 - zSnitt * 0.0008);
+    const relatert = fokus && (naboer.has(k.a.id) && naboer.has(k.b.id));
+    if(fokus && !relatert) a *= 0.15;
+    if(relatert) a = 0.95;
+    let farge = "#a9b6b8";
+    if(k.type === "par") farge = "#7E5EE8";
+    if(relatert && k.type === "par") farge = "#7E5EE8";
+    if(relatert && k.type !== "par") farge = "#274247";
+    ctx.strokeStyle = farge;
+    ctx.globalAlpha = a;
+    ctx.lineWidth = k.type === "par" ? 1.3 : k.type === "ref" ? 0.7 : 0.5;
+    ctx.beginPath();
+    ctx.moveTo(k.a.px, k.a.py);
+    ctx.lineTo(k.b.px, k.b.py);
+    ctx.stroke();
+  });
+  ctx.globalAlpha = 1;
+
+  const sortNoder = [...NODER].sort((a,b) => b.pz - a.pz);
+  sortNoder.forEach(n => {
+    if(!state.utvidet && !n.k) return;
+    if(state.sok && !passer(n.r)) return;
+    const farge = LAGFARGE[n.lag];
+    const erValgt = n.id === state.valgt;
+    const erOver = n.id === state.over;
+    let a = Math.max(0.35, 1 - n.pz * 0.0018);
+    if(fokus && !naboer.has(n.id)) a *= 0.28;
+    ctx.globalAlpha = a;
+    ctx.fillStyle = farge;
+    ctx.beginPath();
+    ctx.arc(n.px, n.py, n.pr, 0, Math.PI * 2);
+    ctx.fill();
+    // subtil kant på alle noder — hjelper gul mot hvit bakgrunn og gir generell lesbarhet
+    ctx.strokeStyle = "rgba(27,46,50,.4)";
+    ctx.lineWidth = 0.8;
+    ctx.stroke();
+    if(erValgt || erOver){
+      ctx.strokeStyle = "#1B2E32";
+      ctx.lineWidth = 1.8;
+      ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
+  });
+
+  // etiketter — valgt, dets naboer, og de nærmeste kjerne-nodene når ingen er valgt
+  ctx.font = '600 12px Arial, Helvetica, sans-serif';
+  ctx.textAlign = "left";
+  ctx.textBaseline = "middle";
+  let etiketter = [];
+  if(fokus){
+    NODER.forEach(n => { if(naboer.has(n.id) || n.id === fokus) etiketter.push(n); });
+  } else {
+    // vis de N nærmeste kjerne-nodene som permanente etiketter (ikke hover-avhengig)
+    etiketter = NODER.filter(n => n.k && (state.utvidet || n.k)).sort((a,b) => a.pz - b.pz).slice(0, 8);
+  }
+  etiketter.forEach(n => {
+    const tekst = n.r.t;
+    const x = n.px + n.pr + 6, y = n.py;
+    ctx.lineWidth = 3.5;
+    ctx.strokeStyle = "rgba(255,255,255,.92)";
+    ctx.strokeText(tekst, x, y);
+    ctx.fillStyle = n.id === state.valgt ? LAGFARGE[n.lag] : "#1B2E32";
+    ctx.fillText(tekst, x, y);
+  });
+}
+
+let løper = false;
+function løkke(){
+  løper = true;
+  angY += (mål_angY - angY) * (REDUSERT_MOTION ? 1 : 0.14);
+  angX += (mål_angX - angX) * (REDUSERT_MOTION ? 1 : 0.14);
+  if(autoRot && !state.over && !state.valgt && !drar) mål_angY += 0.0018;
+  simuler();
+  tegn();
+  const aktiv = alpha > 0.06 || Math.abs(mål_angY - angY) > 0.001 || Math.abs(mål_angX - angX) > 0.001
+    || (autoRot && !state.over && !state.valgt && !drar);
+  if(aktiv) requestAnimationFrame(løkke);
+  else løper = false;
+}
+function vekk(){ if(!løper) requestAnimationFrame(løkke); }
+
+/* ---------- interaksjon ---------- */
+
+let drar = false, dragX = 0, dragY = 0, harFlyttet = false;
+
+canvas.addEventListener("pointerdown", e => {
+  drar = true; harFlyttet = false;
+  dragX = e.clientX; dragY = e.clientY;
+  if(canvas.setPointerCapture) canvas.setPointerCapture(e.pointerId);
+  canvas.classList.add("drar");
+  autoRot = false;
+});
+canvas.addEventListener("pointermove", e => {
+  if(drar){
+    const dx = e.clientX - dragX, dy = e.clientY - dragY;
+    if(Math.abs(dx) + Math.abs(dy) > 3) harFlyttet = true;
+    mål_angY += dx * 0.007;
+    mål_angX = Math.max(-1.2, Math.min(1.2, mål_angX + dy * 0.007));
+    dragX = e.clientX; dragY = e.clientY;
+    alpha = Math.max(alpha, 0.1);
+    vekk();
+  } else {
+    const n = plukk(e);
+    const nyOver = n ? n.id : null;
+    if(nyOver !== state.over){ state.over = nyOver; canvas.style.cursor = n ? "pointer" : "grab"; vekk(); }
+  }
+});
+canvas.addEventListener("pointerup", e => {
+  canvas.classList.remove("drar");
+  if(drar && !harFlyttet){
+    const n = plukk(e);
+    velg(n ? n.id : null);
+  }
+  drar = false;
+});
+canvas.addEventListener("pointerleave", () => { drar = false; canvas.classList.remove("drar"); state.over = null; vekk(); });
+canvas.addEventListener("wheel", e => {
+  e.preventDefault();
+  zoom = Math.max(0.4, Math.min(3, zoom * (e.deltaY < 0 ? 1.1 : 0.9)));
+  alpha = Math.max(alpha, 0.08);
+  vekk();
+}, {passive:false});
+
+// tastatur: piltast roterer, +/- zoomer, Enter velger første synlig
+canvas.tabIndex = 0;
+canvas.addEventListener("keydown", e => {
+  const s = 0.12;
+  if(e.key === "ArrowLeft"){ mål_angY -= s; vekk(); e.preventDefault(); }
+  else if(e.key === "ArrowRight"){ mål_angY += s; vekk(); e.preventDefault(); }
+  else if(e.key === "ArrowUp"){ mål_angX = Math.max(-1.2, mål_angX - s); vekk(); e.preventDefault(); }
+  else if(e.key === "ArrowDown"){ mål_angX = Math.min(1.2, mål_angX + s); vekk(); e.preventDefault(); }
+  else if(e.key === "+" || e.key === "="){ zoom = Math.min(3, zoom * 1.15); vekk(); e.preventDefault(); }
+  else if(e.key === "-"){ zoom = Math.max(0.4, zoom * 0.87); vekk(); e.preventDefault(); }
+});
+
+function plukk(e){
+  const r = canvas.getBoundingClientRect();
+  const x = e.clientX - r.left, y = e.clientY - r.top;
+  let treff = null, avstand = 12;
+  for(const n of NODER){
+    if(!state.utvidet && !n.k) continue;
+    const dx = n.px - x, dy = n.py - y;
+    const d = Math.sqrt(dx*dx + dy*dy);
+    if(d < Math.max(n.pr + 4, avstand) && (!treff || n.pz < treff.pz)){ treff = n; avstand = d; }
+  }
+  return treff;
+}
+
+/* ---------- liste og detalj ---------- */
+
+function passer(r){
+  const q = state.sok.trim().toLowerCase();
+  if(!q) return true;
+  return (r.t + " " + r.d).toLowerCase().includes(q);
+}
+
+function tegnListe(){
+  let h = "";
+  LAG.forEach(l => {
+    const rader = ROWS.filter(r => r.lag === l.id && (state.utvidet || r.k) && passer(r));
+    if(!rader.length) return;
+    h += '<div class="lag-blokk" id="lag-' + l.id + '">';
+    h += '<h2 class="lag-navn"><span class="lag-prikk l-' + l.id + '"></span>' + esc(l.navn);
+    h += '<span class="lag-tall">' + rader.length + '</span></h2>';
+    h += '<p class="lag-und">' + esc(l.und) + '</p>';
+    rader.forEach(r => {
+      h += '<button class="term' + (r.k ? "" : " utvidet") + (r.id === state.valgt ? " valgt" : "") +
+        '" data-id="' + r.id + '">' + esc(r.t) + '</button>';
+    });
+    h += '</div>';
+  });
+  $("liste").innerHTML = h || '<div class="lag-blokk"><p class="lag-und" style="font-style:normal">Ingen begreper passer søket.</p></div>';
+}
+
+function tegnDetalj(){
+  const d = $("detalj");
+  if(!state.valgt){
+    d.innerHTML = '<p class="detalj-tom">Velg et begrep — fra listen, eller ved å klikke en node i grafen.</p>';
+    return;
+  }
+  const r = KART[state.valgt];
+  const l = LAGKART[r.lag];
+  let h = '<p class="d-lag l-' + l.id + '"><span class="lag-prikk l-' + l.id + '"></span>' + esc(l.navn);
+  h += ' <span class="gruppe">&rsaquo; ' + esc(r.gruppe) + (r.k ? "" : " · utvidet") + '</span></p>';
+  h += '<h2 class="d-term">' + esc(r.t) + '</h2>';
+  h += '<p class="d-def">' + esc(r.d) + '</p>';
+
+  const rel = EDGES.filter(e => (e.a === r.id || e.b === r.id));
+  const par = rel.filter(e => e.type === "par").map(e => e.a === r.id ? e.b : e.a);
+
+  if(par.length){
+    h += '<div class="d-boks lilla"><h3>Ikke det samme som</h3>';
+    par.forEach(p => { if(KART[p]) h += '<button class="hopp" data-id="' + p + '"><span class="pil">→</span>' + esc(KART[p].t) + '</button>'; });
+    h += '</div>';
+  }
+
+  h += '<dl class="d-meta">';
+  if(r.f){ const fa = FASER.find(x => x.n === r.f);
+    h += '<dt>Møter deg i</dt><dd>' + fa.n + '. ' + esc(fa.navn) + '</dd>'; }
+  if(r.hvor) h += '<dt>Forvaltes</dt><dd>' + esc(r.hvor) + '</dd>';
+
+  const inn = rel.filter(e => e.type === "ref" && e.b === r.id).map(e => e.a);
+  const ut = rel.filter(e => e.type === "ref" && e.a === r.id).map(e => e.b);
+  if(ut.length){
+    h += '<dt>Låner fra</dt><dd>';
+    ut.slice(0,6).forEach(p => { if(KART[p]) h += '<button class="hopp" data-id="' + p + '" style="color:var(--morkgronn);font-size:13px;padding:1px 0"><span class="pil">→</span>' + esc(KART[p].t) + '</button>'; });
+    h += '</dd>';
+  }
+  if(inn.length){
+    h += '<dt>Nevnes i</dt><dd>';
+    inn.slice(0,6).forEach(p => { if(KART[p]) h += '<button class="hopp" data-id="' + p + '" style="color:var(--morkgronn);font-size:13px;padding:1px 0"><span class="pil">←</span>' + esc(KART[p].t) + '</button>'; });
+    h += '</dd>';
+  }
+  h += '</dl>';
+  d.innerHTML = h;
+}
+
+function tegnTegn(){
+  const antKjerne = ROWS.filter(r => r.k).length;
+  $("tegn").innerHTML =
+    '<b>' + (state.utvidet ? ROWS.length : antKjerne) + ' begreper</b> · fargen viser lag<br>' +
+    '<span style="color:var(--lilla)">━</span> forvirringspar &nbsp; ' +
+    '<span style="color:var(--haar-sterk)">━</span> tekstreferanse';
+}
+
+function tegnTeller(){
+  const k = ROWS.filter(r => r.k).length;
+  $("teller").textContent = state.utvidet
+    ? "Viser " + ROWS.length + " begreper"
+    : "Viser " + k + " kjernebegreper · " + (ROWS.length - k) + " utvidede skjult";
+}
+
+/* ---------- valg og navigasjon ---------- */
+
+function velg(id){
+  if(id && !state.utvidet && !KART[id].k) settUtvidet(true);
+  state.valgt = id;
+  tegnListe(); tegnDetalj(); vekk();
+  if(id){
+    const el = $("liste").querySelector('.term[data-id="' + id + '"]');
+    if(el && el.scrollIntoView) el.scrollIntoView({block:"nearest", behavior:REDUSERT_MOTION ? "auto" : "smooth"});
+    history.replaceState(null, "", "#" + id);
+  } else {
+    history.replaceState(null, "", "#");
+  }
+}
+function settUtvidet(v){
+  state.utvidet = v;
+  $("knapp-kjerne").setAttribute("aria-pressed", !v);
+  $("knapp-alle").setAttribute("aria-pressed", v);
+  tegnTeller(); tegnTegn();
+}
+
+$("liste").addEventListener("click", e => {
+  const b = e.target.closest(".term");
+  if(b) velg(b.dataset.id);
+});
+$("detalj").addEventListener("click", e => {
+  const h = e.target.closest(".hopp");
+  if(h) velg(h.dataset.id);
+});
+$("sok").addEventListener("input", e => {
+  state.sok = e.target.value;
+  tegnListe(); vekk();
+});
+$("knapp-kjerne").addEventListener("click", () => { settUtvidet(false); tegnListe(); vekk(); });
+$("knapp-alle").addEventListener("click", () => { settUtvidet(true); tegnListe(); vekk(); });
+$("knapp-nullstill").addEventListener("click", () => {
+  state.valgt = null; state.sok = ""; $("sok").value = "";
+  zoom = 1; mål_angY = 0.3; mål_angX = -0.15;
+  autoRot = !REDUSERT_MOTION;
+  tegnListe(); tegnDetalj(); vekk();
+  history.replaceState(null, "", "#");
+});
+
+window.addEventListener("hashchange", () => {
+  const id = location.hash.slice(1);
+  if(KART[id] && id !== state.valgt) velg(id);
+});
+
+function resize(){
+  const rect = canvas.getBoundingClientRect();
+  W = rect.width; H = rect.height;
+  canvas.width = W * DPR; canvas.height = H * DPR;
+  if(ctx && ctx.setTransform) ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  vekk();
+}
+window.addEventListener("resize", resize);
+
+tegnListe();
+tegnDetalj();
+tegnTegn();
+tegnTeller();
+resize();
+if(location.hash){
+  const id = location.hash.slice(1);
+  if(KART[id]) velg(id);
+}
+vekk();
+</script>
+</body>
+</html>

@@ -1,0 +1,14 @@
+{
+  "modul": "Begrepsmodell for KI/ML",
+  "tittel": "Begrepsmodell for KI/ML",
+  "eyebrow": "Kunstig intelligens og maskinlæring · Arbeidsutkast",
+  "lede": "Et bredt kart over språket vi bruker når vi snakker om kunstig intelligens og maskinlæring — fra klassiske ML-metoder til dagens språkmodeller og agenter, med styringsrammer og kritiske begreper som holder diskusjonen ærlig.",
+  "formaal": "Felles KI-vokabular for hele SSB",
+  "versjon": "0.1 · arbeidsutkast",
+  "oppdatert": "2. desember 2026",
+  "kilder": "ISO/IEC 22989, AI Act (EU), NIST AI RMF, alminnelig fagterminologi",
+  "autoritative": "ISO/IEC 22989 · AI Act (Eurostat-rapportering) · Datatilsynet",
+  "kildeLenkeTekst": "Om og metode",
+  "omMetodeTekst": "Definisjonene er skrevet for onboarding og felles språk, ikke for å være juridisk eller teknisk uttømmende. KI-feltet beveger seg raskt, så noen begreper vil endre betydning. Der modellen berører regulerte definisjoner — særlig AI Act — er det lovteksten som gjelder. Modellen er bevisst nøytral og overførbar: ingen personlige rammeverk, ingen SSB-spesifikk terminologi utover kategori 7.",
+  "footerTekst": "Arbeidsutkast forvaltet av Seksjon for metoder i statistisk analyse. Ta kontakt for forslag til endringer eller nye begreper."
+}

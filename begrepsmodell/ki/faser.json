@@ -1,0 +1,8 @@
+[
+  {"n":1,"navn":"Forberedelse","und":"data, oppgave, valg av tilnærming"},
+  {"n":2,"navn":"Trening","und":"modellen lærer fra data"},
+  {"n":3,"navn":"Evaluering","und":"hvor god er modellen"},
+  {"n":4,"navn":"Drift","und":"modellen i bruk"},
+  {"n":5,"navn":"Styring","und":"ansvar, dokumentasjon, kontroll"},
+  {"n":6,"navn":"Refleksjon","und":"kritisk vurdering og debatt"}
+]

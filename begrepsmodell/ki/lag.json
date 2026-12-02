@@ -1,0 +1,11 @@
+[
+  {"id":"grunn","navn":"Grunnbegreper","und":"orienteringen i KI-landskapet"},
+  {"id":"data","navn":"Data og læring","und":"hvordan modeller lærer"},
+  {"id":"modell","navn":"Modellfamilier","und":"hvilke modeller som finnes"},
+  {"id":"llm","navn":"Språkmodeller og generativ KI","und":"det moderne landskapet"},
+  {"id":"system","navn":"KI-systemer","und":"hva som bygges med KI"},
+  {"id":"eval","navn":"Evaluering og kvalitet","und":"hvordan vi vurderer modeller"},
+  {"id":"anv","navn":"Anvendelser i statistikkproduksjon","und":"hva KI brukes til i offisiell statistikk"},
+  {"id":"styring","navn":"Styring og regulering","und":"rammer rundt KI-bruk"},
+  {"id":"kritisk","navn":"Kritiske begreper","und":"det som sitter i debatten"}
+]

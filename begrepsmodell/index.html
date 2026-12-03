@@ -273,6 +273,7 @@ const KANTER = EDGES.map(e => ({a:NIX[e.a], b:NIX[e.b], type:e.type, w:e.w})).fi
 let angY = 0.3, angX = -0.15;
 let mål_angY = angY, mål_angX = angX;
 let zoom = 1;
+let mål_zoom = 1;
 let alpha = 1;
 let autoRot = !REDUSERT_MOTION;
 
@@ -432,10 +433,12 @@ function løkke(){
   løper = true;
   angY += (mål_angY - angY) * (REDUSERT_MOTION ? 1 : 0.14);
   angX += (mål_angX - angX) * (REDUSERT_MOTION ? 1 : 0.14);
+  zoom += (mål_zoom - zoom) * (REDUSERT_MOTION ? 1 : 0.12);
   if(autoRot && !state.over && !state.valgt && !drar) mål_angY += 0.0018;
   simuler();
   tegn();
   const aktiv = alpha > 0.06 || Math.abs(mål_angY - angY) > 0.001 || Math.abs(mål_angX - angX) > 0.001
+    || Math.abs(mål_zoom - zoom) > 0.002
     || (autoRot && !state.over && !state.valgt && !drar);
   if(aktiv) requestAnimationFrame(løkke);
   else løper = false;
@@ -479,7 +482,7 @@ canvas.addEventListener("pointerup", e => {
 canvas.addEventListener("pointerleave", () => { drar = false; canvas.classList.remove("drar"); state.over = null; vekk(); });
 canvas.addEventListener("wheel", e => {
   e.preventDefault();
-  zoom = Math.max(0.4, Math.min(3, zoom * (e.deltaY < 0 ? 1.1 : 0.9)));
+  mål_zoom = Math.max(0.4, Math.min(3, mål_zoom * (e.deltaY < 0 ? 1.1 : 0.9)));
   alpha = Math.max(alpha, 0.08);
   vekk();
 }, {passive:false});
@@ -492,8 +495,8 @@ canvas.addEventListener("keydown", e => {
   else if(e.key === "ArrowRight"){ mål_angY += s; vekk(); e.preventDefault(); }
   else if(e.key === "ArrowUp"){ mål_angX = Math.max(-1.2, mål_angX - s); vekk(); e.preventDefault(); }
   else if(e.key === "ArrowDown"){ mål_angX = Math.min(1.2, mål_angX + s); vekk(); e.preventDefault(); }
-  else if(e.key === "+" || e.key === "="){ zoom = Math.min(3, zoom * 1.15); vekk(); e.preventDefault(); }
-  else if(e.key === "-"){ zoom = Math.max(0.4, zoom * 0.87); vekk(); e.preventDefault(); }
+  else if(e.key === "+" || e.key === "="){ mål_zoom = Math.min(3, mål_zoom * 1.15); vekk(); e.preventDefault(); }
+  else if(e.key === "-"){ mål_zoom = Math.max(0.4, mål_zoom * 0.87); vekk(); e.preventDefault(); }
 });
 
 function plukk(e){
@@ -595,9 +598,21 @@ function tegnTeller(){
 
 /* ---------- valg og navigasjon ---------- */
 
+function bringTilFront(id){
+  // Finn rotasjon som flytter noden til midten av skjermen (på -z, mot kamera).
+  // Matematikk: Y-rotasjon atan2(x,-z) gir x'=0, z'=-sqrt(x²+z²).
+  // Deretter X-rotasjon atan2(-y, r_xz) gir y'=0.
+  const n = NIX[id]; if(!n) return;
+  const rxz = Math.sqrt(n.x * n.x + n.z * n.z);
+  mål_angY = Math.atan2(n.x, -n.z);
+  mål_angX = Math.atan2(-n.y, rxz);
+  mål_zoom = 1.8;  // tydelig fokus, men beholder kontekst
+  alpha = Math.max(alpha, 0.08);
+}
 function velg(id){
   if(id && !state.utvidet && !KART[id].k) settUtvidet(true);
   state.valgt = id;
+  if(id) bringTilFront(id);
   tegnListe(); tegnDetalj(); vekk();
   if(id){
     const el = $("liste").querySelector('.term[data-id="' + id + '"]');
@@ -630,7 +645,7 @@ $("knapp-kjerne").addEventListener("click", () => { settUtvidet(false); tegnList
 $("knapp-alle").addEventListener("click", () => { settUtvidet(true); tegnListe(); vekk(); });
 $("knapp-nullstill").addEventListener("click", () => {
   state.valgt = null; state.sok = ""; $("sok").value = "";
-  zoom = 1; mål_angY = 0.3; mål_angX = -0.15;
+  mål_zoom = 1; mål_angY = 0.3; mål_angX = -0.15;
   autoRot = !REDUSERT_MOTION;
   tegnListe(); tegnDetalj(); vekk();
   history.replaceState(null, "", "#");

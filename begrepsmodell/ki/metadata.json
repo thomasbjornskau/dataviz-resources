@@ -4,11 +4,11 @@
   "eyebrow": "Kunstig intelligens og maskinlæring · Arbeidsutkast",
   "lede": "Et bredt kart over språket vi bruker når vi snakker om kunstig intelligens og maskinlæring — fra klassiske ML-metoder til dagens språkmodeller og agenter, med styringsrammer og kritiske begreper som holder diskusjonen ærlig.",
   "formaal": "Felles KI-vokabular for hele SSB",
-  "versjon": "0.1 · arbeidsutkast",
-  "oppdatert": "2. desember 2026",
-  "kilder": "ISO/IEC 22989, AI Act (EU), NIST AI RMF, alminnelig fagterminologi",
-  "autoritative": "ISO/IEC 22989 · AI Act (Eurostat-rapportering) · Datatilsynet",
+  "versjon": "0.2 · arbeidsutkast med kildemerking",
+  "oppdatert": "9. desember 2026",
+  "kilder": "Se «Hvor»-felt på hvert enkelt begrep",
+  "autoritative": "AI Act (EU 2024/1689) · NIST AI RMF 1.0 · GDPR · ISO/IEC 22989:2022",
   "kildeLenkeTekst": "Om og metode",
-  "omMetodeTekst": "Definisjonene er skrevet for onboarding og felles språk, ikke for å være juridisk eller teknisk uttømmende. KI-feltet beveger seg raskt, så noen begreper vil endre betydning. Der modellen berører regulerte definisjoner — særlig AI Act — er det lovteksten som gjelder. Modellen er bevisst nøytral og overførbar: ingen personlige rammeverk, ingen SSB-spesifikk terminologi utover kategori 7.",
+  "omMetodeTekst": "Modellen er pedagogisk, ikke autoritativ. SSB er ikke terminologimyndighet for KI/ML — her peker vi mot andres kilder. Hvert begrep har et «Hvor»-felt som angir kildegrunnlaget etter én av tre kategorier: (1) autoritative kilder vi kan referere til direkte — AI Act med artikkelnummer, GDPR, NIST AI RMF, og «Jf. ISO/IEC 22989:2022» for begreper standarden dekker (uten kapittelnummer, som leseren selv kan slå opp); (2) faglig konsensus med klar hjemstavn i akademisk litteratur eller etablerte lærebøker — Hastie/Tibshirani/Friedman for klassisk ML, Goodfellow et al. for dyp læring, Russell & Norvig for KI generelt, Vaswani et al. for transformers; (3) «SSB arbeidsdefinisjon» — åpent erkjent der vi har formulert begrepet uten direkte autoritativ kilde, typisk for kritiske begreper og nyere LLM-vokabular som ennå ikke har stivnet. ISO-referansene mangler presise kapittel- og termnummer fordi standarden er kopibeskyttet — metodeseksjonen verifiserer disse mot sin egen tilgang til standarden. Definisjonene er våre egne formuleringer uansett kilde; de er ment å være kompatible med de autoritative definisjonene, men gjengir dem ikke ordrett.",
   "footerTekst": "Arbeidsutkast forvaltet av Seksjon for metoder i statistisk analyse. Ta kontakt for forslag til endringer eller nye begreper."
 }
